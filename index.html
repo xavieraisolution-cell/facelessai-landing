@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FacelessAI — Canal YouTube no Piloto Automático</title>
+<meta name="description" content="O FacelessAI cria, edita e publica vídeos no YouTube automaticamente — todo dia, qualquer nicho, sem você aparecer na câmera.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--black:#0a0a0a;--white:#fafafa;--accent:#00ff87;--gray1:#111;--gray2:#1a1a1a;--gray3:#2a2a2a;--gray4:#444;--gray5:#888;--gray6:#bbb}
+body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:'Syne',sans-serif}
+a{text-decoration:none;color:inherit}
+
+/* LANG SWITCHER */
+.lang-switcher{display:flex;gap:0.5rem}
+.lang-btn{background:transparent;border:1px solid var(--gray3);color:var(--gray5);padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem;cursor:pointer;transition:all 0.2s;font-family:'Syne',sans-serif;font-weight:700}
+.lang-btn.active{border-color:var(--accent);color:var(--accent)}
+.lang-btn:hover{border-color:var(--gray5);color:var(--white)}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(10,10,10,0.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.06)}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.25rem;letter-spacing:-0.03em}
+.logo span{color:var(--accent)}
+.nav-right{display:flex;align-items:center;gap:1.5rem}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{color:var(--gray6);font-size:0.875rem;transition:color 0.2s}
+.nav-links a:hover{color:var(--white)}
+.nav-cta{background:var(--accent);color:var(--black);border:none;padding:0.625rem 1.5rem;border-radius:999px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.875rem;cursor:pointer;transition:transform 0.2s,opacity 0.2s}
+.nav-cta:hover{opacity:0.9;transform:scale(1.02)}
+
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8rem 2rem 4rem;position:relative;overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(0,255,135,0.08) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(0,194,255,0.06) 0%,transparent 60%);pointer-events:none}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+.badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(0,255,135,0.1);border:1px solid rgba(0,255,135,0.25);color:var(--accent);padding:0.375rem 1rem;border-radius:999px;font-size:0.8rem;font-weight:500;margin-bottom:2rem;letter-spacing:0.05em;text-transform:uppercase}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+h1{font-size:clamp(3rem,8vw,6rem);font-weight:800;line-height:1;letter-spacing:-0.04em;margin-bottom:1.5rem;max-width:900px}
+h1 em{font-style:normal;color:var(--accent)}
+.hero-sub{font-size:clamp(1rem,2vw,1.25rem);color:var(--gray5);max-width:620px;line-height:1.7;margin-bottom:3rem;font-weight:300}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:4rem}
+.btn-primary{background:var(--accent);color:var(--black);padding:1rem 2.5rem;border-radius:999px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;border:none;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;display:inline-block}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,255,135,0.3)}
+.btn-secondary{background:transparent;color:var(--white);padding:1rem 2.5rem;border-radius:999px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;border:1px solid rgba(255,255,255,0.2);cursor:pointer;transition:border-color 0.2s,background 0.2s;display:inline-block}
+.btn-secondary:hover{border-color:rgba(255,255,255,0.4);background:rgba(255,255,255,0.05)}
+.hero-stats{display:flex;gap:3rem;flex-wrap:wrap;justify-content:center}
+.stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800}
+.stat-num span{color:var(--accent)}
+.stat-label{font-size:0.8rem;color:var(--gray5);text-transform:uppercase;letter-spacing:0.1em;margin-top:0.25rem}
+.ticker-wrap{overflow:hidden;padding:1.5rem 0;border-top:1px solid var(--gray3);border-bottom:1px solid var(--gray3);background:var(--gray1)}
+.ticker{display:flex;gap:4rem;animation:ticker 25s linear infinite;white-space:nowrap}
+.ticker-item{font-family:'Syne',sans-serif;font-size:0.875rem;color:var(--gray5);text-transform:uppercase;letter-spacing:0.1em;display:flex;align-items:center;gap:1rem;flex-shrink:0}
+.ticker-dot{color:var(--accent)}
+@keyframes ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.section{padding:6rem 2rem;max-width:1100px;margin:0 auto}
+.section-label{font-size:0.8rem;color:var(--accent);text-transform:uppercase;letter-spacing:0.15em;font-weight:500;margin-bottom:1rem}
+.section-title{font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-0.03em;line-height:1.1;margin-bottom:1rem}
+.section-sub{color:var(--gray5);font-size:1.1rem;line-height:1.7;max-width:600px;font-weight:300}
+.niches{display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:2rem}
+.niche-pill{background:var(--gray2);border:1px solid var(--gray3);color:var(--gray6);padding:0.5rem 1.25rem;border-radius:999px;font-size:0.875rem;transition:all 0.2s;cursor:default}
+.niche-pill:hover{border-color:var(--accent);color:var(--accent)}
+.bg-gray1{background:var(--gray1)}
+.pipeline{margin-top:4rem;display:flex;flex-direction:column}
+.pipe-step{display:grid;grid-template-columns:3rem 1fr;gap:1.5rem;align-items:start;position:relative}
+.pipe-step:not(:last-child)::before{content:'';position:absolute;left:1.4rem;top:3.5rem;bottom:-1rem;width:1px;background:linear-gradient(to bottom,var(--gray3),transparent)}
+.pipe-num{width:3rem;height:3rem;border-radius:50%;background:var(--gray2);border:1px solid var(--gray3);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:0.875rem;color:var(--accent);flex-shrink:0;margin-top:0.25rem}
+.pipe-content{padding-bottom:3rem}
+.pipe-time{font-size:0.75rem;color:var(--accent);font-weight:500;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5rem}
+.pipe-title{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.5rem}
+.pipe-desc{color:var(--gray5);font-size:0.9rem;line-height:1.6;font-weight:300}
+.pipe-tags{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.75rem}
+.tag{background:var(--gray2);border:1px solid var(--gray3);color:var(--gray6);padding:0.25rem 0.75rem;border-radius:999px;font-size:0.75rem}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;margin-top:4rem}
+.feature{background:var(--gray2);border:1px solid var(--gray3);border-radius:20px;padding:2rem}
+.feature-icon{width:48px;height:48px;border-radius:14px;background:rgba(0,255,135,0.1);border:1px solid rgba(0,255,135,0.2);display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:1.5rem}
+.feature h3{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;margin-bottom:0.75rem}
+.feature p{color:var(--gray5);font-size:0.9rem;line-height:1.6;font-weight:300}
+.testimonial{padding:6rem 2rem;max-width:800px;margin:0 auto;text-align:center}
+.quote{font-family:'Syne',sans-serif;font-size:clamp(1.5rem,3vw,2.25rem);font-weight:700;line-height:1.3;letter-spacing:-0.02em;margin-bottom:2rem}
+.quote em{color:var(--accent);font-style:normal}
+.author{display:flex;align-items:center;justify-content:center;gap:1rem}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--gray3);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;color:var(--accent)}
+.author-name{font-weight:500;font-size:0.9rem}
+.author-role{color:var(--gray5);font-size:0.8rem}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:4rem}
+.plan{background:var(--gray2);border:1px solid var(--gray3);border-radius:24px;padding:2rem;position:relative;transition:border-color 0.2s,transform 0.2s}
+.plan:hover{transform:translateY(-4px)}
+.plan.featured{border-color:var(--accent);background:linear-gradient(135deg,rgba(0,255,135,0.05),var(--gray2))}
+.plan-badge{position:absolute;top:-0.75rem;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--black);padding:0.25rem 1rem;border-radius:999px;font-size:0.75rem;font-weight:700;font-family:'Syne',sans-serif;white-space:nowrap}
+.plan-name{font-family:'Syne',sans-serif;font-size:0.875rem;font-weight:700;color:var(--gray5);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem}
+.plan-price{font-family:'Syne',sans-serif;font-size:3rem;font-weight:800;letter-spacing:-0.04em;line-height:1;margin-bottom:0.25rem}
+.plan-price small{font-size:1rem;color:var(--gray5);font-weight:400}
+.plan-desc{color:var(--gray5);font-size:0.875rem;margin-bottom:2rem;font-weight:300}
+.plan-features{list-style:none;display:flex;flex-direction:column;gap:0.75rem;margin-bottom:2rem}
+.plan-features li{display:flex;align-items:flex-start;gap:0.75rem;font-size:0.875rem;color:var(--gray6)}
+.check{color:var(--accent)}
+.plan-btn{width:100%;padding:0.875rem;border-radius:999px;font-family:'Syne',sans-serif;font-weight:700;font-size:0.875rem;cursor:pointer;transition:all 0.2s;border:none}
+.plan-btn.outline{background:transparent;border:1px solid var(--gray4);color:var(--white)}
+.plan-btn.outline:hover{border-color:var(--white)}
+.plan-btn.solid{background:var(--accent);color:var(--black)}
+.plan-btn.solid:hover{opacity:0.9}
+.cta-section{padding:6rem 2rem;text-align:center;position:relative;overflow:hidden}
+.cta-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(0,255,135,0.06) 0%,transparent 70%);pointer-events:none}
+.cta-section h2{font-size:clamp(2rem,5vw,4rem);font-weight:800;letter-spacing:-0.04em;margin-bottom:1rem;line-height:1}
+.cta-section p{color:var(--gray5);font-size:1.1rem;margin-bottom:3rem;font-weight:300}
+footer{border-top:1px solid var(--gray3);padding:2rem;text-align:center;color:var(--gray5);font-size:0.8rem}
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.hero .badge{animation:fadeUp 0.6s ease both}
+.hero h1{animation:fadeUp 0.6s 0.1s ease both}
+.hero-sub{animation:fadeUp 0.6s 0.2s ease both}
+.hero-btns{animation:fadeUp 0.6s 0.3s ease both}
+.hero-stats{animation:fadeUp 0.6s 0.4s ease both}
+@media(max-width:768px){.nav-links{display:none}.hero-stats{gap:1.5rem}.pricing-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Faceless<span>AI</span></div>
+  <ul class="nav-links">
+    <li><a href="#nichos" data-i18n="nav_niches">Nichos</a></li>
+    <li><a href="#como-funciona" data-i18n="nav_how">Como funciona</a></li>
+    <li><a href="#planos" data-i18n="nav_plans">Planos</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="lang-switcher">
+      <button class="lang-btn active" onclick="setLang('pt')">PT</button>
+      <button class="lang-btn" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" onclick="setLang('es')">ES</button>
+    </div>
+    <button class="nav-cta" onclick="document.getElementById('planos').scrollIntoView({behavior:'smooth'})" data-i18n="nav_cta">Começar agora</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="badge"><div class="dot"></div><span data-i18n="hero_badge">100% automatizado com IA</span></div>
+  <h1 data-i18n="hero_title">Seu canal YouTube<br>no <em>piloto automático</em></h1>
+  <p class="hero-sub" data-i18n="hero_sub">Escolha qualquer nicho — finanças, saúde, tecnologia, mistérios, esportes — e o FacelessAI cria, edita e publica seus vídeos automaticamente, todo dia, sem você aparecer na câmera.</p>
+  <div class="hero-btns">
+    <a href="#planos" class="btn-primary" data-i18n="hero_cta1">Quero meu canal agora →</a>
+    <a href="#como-funciona" class="btn-secondary" data-i18n="hero_cta2">Ver como funciona</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">1<span>x</span>/dia</div><div class="stat-label" data-i18n="stat1">Publicação automática</div></div>
+    <div class="stat"><div class="stat-num">7<span>min</span></div><div class="stat-label" data-i18n="stat2">Vídeos completos</div></div>
+    <div class="stat"><div class="stat-num">0<span>h</span></div><div class="stat-label" data-i18n="stat3">Trabalho seu</div></div>
+    <div class="stat"><div class="stat-num">3<span></span></div><div class="stat-label" data-i18n="stat4">PT / EN / ES</div></div>
+  </div>
+</section>
+
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker"></div>
+</div>
+
+<div id="nichos" class="section">
+  <div class="section-label" data-i18n="niches_label">Nichos suportados</div>
+  <h2 class="section-title" data-i18n="niches_title">Funciona para<br>qualquer nicho</h2>
+  <p class="section-sub" data-i18n="niches_sub">O FacelessAI adapta o roteiro, o tom da narração e as imagens para o nicho que você escolher — sem limite de assunto.</p>
+  <div class="niches">
+    <div class="niche-pill">💰 <span data-i18n="niche1">Finanças e investimentos</span></div>
+    <div class="niche-pill">🏛 <span data-i18n="niche2">História e civilizações</span></div>
+    <div class="niche-pill">🔬 <span data-i18n="niche3">Ciência e tecnologia</span></div>
+    <div class="niche-pill">💪 <span data-i18n="niche4">Saúde e bem-estar</span></div>
+    <div class="niche-pill">🌍 <span data-i18n="niche5">Mistérios e curiosidades</span></div>
+    <div class="niche-pill">🎮 <span data-i18n="niche6">Games e entretenimento</span></div>
+    <div class="niche-pill">🧠 <span data-i18n="niche7">Psicologia e comportamento</span></div>
+    <div class="niche-pill">🚀 <span data-i18n="niche8">Empreendedorismo</span></div>
+    <div class="niche-pill">⚽ <span data-i18n="niche9">Esportes e atletas</span></div>
+    <div class="niche-pill">🌌 <span data-i18n="niche10">Astronomia e espaço</span></div>
+    <div class="niche-pill">📚 <span data-i18n="niche11">Desenvolvimento pessoal</span></div>
+    <div class="niche-pill">🎵 <span data-i18n="niche12">Música e cultura pop</span></div>
+    <div class="niche-pill">+ <span data-i18n="niche13">qualquer outro</span></div>
+  </div>
+</div>
+
+<div id="como-funciona" class="bg-gray1" style="padding:6rem 0">
+<div class="section" style="padding-top:0;padding-bottom:0">
+  <div class="section-label" data-i18n="how_label">Como funciona</div>
+  <h2 class="section-title" data-i18n="how_title">De zero a publicado<br>em menos de 1 hora</h2>
+  <p class="section-sub" data-i18n="how_sub">Nosso pipeline de IA cuida de tudo — você só assiste os resultados aparecerem no seu canal.</p>
+  <div class="pipeline">
+    <div class="pipe-step">
+      <div class="pipe-num">01</div>
+      <div class="pipe-content">
+        <div class="pipe-time" data-i18n="step1_time">06:00 AM — Automático</div>
+        <div class="pipe-title" data-i18n="step1_title">Claude AI escolhe o tópico do dia</div>
+        <div class="pipe-desc" data-i18n="step1_desc">Nossa IA seleciona automaticamente um tema envolvente dentro do seu nicho — otimizado para engajamento e algoritmo do YouTube.</div>
+        <div class="pipe-tags"><span class="tag">Claude Sonnet</span><span class="tag" data-i18n="tag_script">Roteiro 1200 palavras</span><span class="tag">CTA</span></div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">02</div>
+      <div class="pipe-content">
+        <div class="pipe-time" data-i18n="step2_time">06:05 AM — Render Server</div>
+        <div class="pipe-title" data-i18n="step2_title">Clips temáticos selecionados automaticamente</div>
+        <div class="pipe-desc" data-i18n="step2_desc">O sistema busca e seleciona clips de vídeo relevantes para o tema do roteiro — adaptados ao seu nicho e tom do conteúdo.</div>
+        <div class="pipe-tags"><span class="tag">HD 1080p</span><span class="tag">16:9</span><span class="tag" data-i18n="tag_thematic">Temático</span></div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">03</div>
+      <div class="pipe-content">
+        <div class="pipe-time" data-i18n="step3_time">06:20 AM — Render Server</div>
+        <div class="pipe-title" data-i18n="step3_title">Narração + edição automática</div>
+        <div class="pipe-desc" data-i18n="step3_desc">O servidor monta o vídeo completo com narração natural no idioma do seu canal, sincronização dos clips e upload direto para a nuvem.</div>
+        <div class="pipe-tags"><span class="tag">OpenAI TTS</span><span class="tag">FFmpeg</span><span class="tag">Cloudflare R2</span></div>
+      </div>
+    </div>
+    <div class="pipe-step">
+      <div class="pipe-num">04</div>
+      <div class="pipe-content">
+        <div class="pipe-time" data-i18n="step4_time">09:00 AM — YouTube</div>
+        <div class="pipe-title" data-i18n="step4_title">Publicado com thumbnail de IA</div>
+        <div class="pipe-desc" data-i18n="step4_desc">O vídeo sobe automaticamente com título otimizado, descrição, tags e thumbnail gerada por IA — pronto para o algoritmo encontrar seu canal.</div>
+        <div class="pipe-tags"><span class="tag">YouTube API</span><span class="tag">GPT Image</span><span class="tag">SEO</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="section">
+  <div class="section-label" data-i18n="features_label">Recursos</div>
+  <h2 class="section-title" data-i18n="features_title">Tudo que você precisa<br>para crescer no YouTube</h2>
+  <div class="features-grid">
+    <div class="feature"><div class="feature-icon">🤖</div><h3 data-i18n="f1_title">Roteiro com IA avançada</h3><p data-i18n="f1_desc">Claude escreve roteiros de 7+ minutos com gancho inicial, chamadas para ação e narrativa envolvente — adaptado ao tom do seu nicho.</p></div>
+    <div class="feature"><div class="feature-icon">🎨</div><h3 data-i18n="f2_title">Thumbnail automática</h3><p data-i18n="f2_desc">GPT Image gera thumbnails otimizadas para cliques no seu nicho — aplicadas automaticamente no YouTube após cada publicação.</p></div>
+    <div class="feature"><div class="feature-icon">📅</div><h3 data-i18n="f3_title">Schedule diário</h3><p data-i18n="f3_desc">Um vídeo publicado todo dia no horário certo — sem falhar, sem você lembrar. Consistência é o segredo do algoritmo.</p></div>
+    <div class="feature"><div class="feature-icon">🌍</div><h3 data-i18n="f4_title">Múltiplos idiomas</h3><p data-i18n="f4_desc">Crie canais em português, inglês ou espanhol com a mesma qualidade de narração natural — alcance audiências globais.</p></div>
+    <div class="feature"><div class="feature-icon">📊</div><h3 data-i18n="f5_title">SEO automático</h3><p data-i18n="f5_desc">Título, descrição e tags otimizados automaticamente para o algoritmo do YouTube — sem precisar saber nada de SEO.</p></div>
+    <div class="feature"><div class="feature-icon">📱</div><h3 data-i18n="f6_title">Dashboard de controle</h3><p data-i18n="f6_desc">Acompanhe todos os seus canais, vídeos publicados e status do pipeline em tempo real pelo painel de controle.</p></div>
+  </div>
+</div>
+
+<div class="testimonial">
+  <p class="quote" data-i18n="testimonial_quote">"Em <em>30 dias</em> de canal automatizado, já tenho mais de 400 inscritos e os vídeos aparecem organicamente no YouTube — sem postar nada manualmente."</p>
+  <div class="author">
+    <div class="avatar">CX</div>
+    <div style="text-align:left">
+      <div class="author-name">Clecio Xavier</div>
+      <div class="author-role" data-i18n="testimonial_role">Fundador do FacelessAI • 3 canais ativos</div>
+    </div>
+  </div>
+</div>
+
+<div id="planos" class="bg-gray1" style="padding:6rem 0">
+<div class="section" style="padding-top:0;padding-bottom:0">
+  <div class="section-label" data-i18n="plans_label">Planos</div>
+  <h2 class="section-title" data-i18n="plans_title">Escolha seu plano</h2>
+  <p class="section-sub" data-i18n="plans_sub">Todos os planos incluem suporte, configuração assistida e acesso ao dashboard.</p>
+  <div class="pricing-grid">
+    <div class="plan">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price" id="price-starter">R$97<small>/mês</small></div>
+      <div class="plan-desc" data-i18n="plan1_desc">Perfeito para começar seu primeiro canal faceless em qualquer nicho.</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span><span data-i18n="plan1_f1">1 canal YouTube automatizado</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan1_f2">1 vídeo publicado por dia</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan1_f3">Qualquer nicho</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan1_f4">Narração no seu idioma</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan1_f5">Thumbnail IA automática</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan1_f6">Dashboard de monitoramento</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan1_f7">Suporte via WhatsApp</span></li>
+      </ul>
+      <button class="plan-btn outline" onclick="window.location.href='mailto:xavieraisolution@gmail.com?subject=FacelessAI Starter'" data-i18n="plan_cta1">Começar agora</button>
+    </div>
+    <div class="plan featured">
+      <div class="plan-badge" data-i18n="plan_popular">Mais popular</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price" id="price-pro">R$197<small>/mês</small></div>
+      <div class="plan-desc" data-i18n="plan2_desc">Para quem quer escalar com múltiplos canais, nichos e idiomas.</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span><span data-i18n="plan2_f1">3 canais YouTube automatizados</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan2_f2">1 vídeo por dia por canal</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan2_f3">Múltiplos nichos simultaneamente</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan2_f4">PT / EN / ES</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan2_f5">Thumbnail IA premium</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan2_f6">Analytics avançado</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan2_f7">Suporte prioritário</span></li>
+      </ul>
+      <button class="plan-btn solid" onclick="window.location.href='mailto:xavieraisolution@gmail.com?subject=FacelessAI Pro'" data-i18n="plan_cta1">Começar agora</button>
+    </div>
+    <div class="plan">
+      <div class="plan-name">Agency</div>
+      <div class="plan-price" id="price-agency">R$497<small>/mês</small></div>
+      <div class="plan-desc" data-i18n="plan3_desc">Para agências e criadores com portfólio de canais em vários nichos.</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span><span data-i18n="plan3_f1">10 canais YouTube automatizados</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan3_f2">Nichos e idiomas ilimitados</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan3_f3">White-label disponível</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan3_f4">API access</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan3_f5">Onboarding dedicado</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan3_f6">Suporte 24/7</span></li>
+        <li><span class="check">✓</span><span data-i18n="plan3_f7">Relatórios mensais</span></li>
+      </ul>
+      <button class="plan-btn outline" onclick="window.location.href='mailto:xavieraisolution@gmail.com?subject=FacelessAI Agency'" data-i18n="plan_cta2">Falar com equipe</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="cta-section">
+  <div class="cta-bg"></div>
+  <h2 data-i18n="cta_title">Escolha seu nicho.<br><em>A gente faz o resto.</em></h2>
+  <p data-i18n="cta_sub">Junte-se a criadores que já automatizaram seus canais com FacelessAI.</p>
+  <a href="#planos" class="btn-primary" style="font-size:1.1rem;padding:1.25rem 3rem" data-i18n="cta_btn">Começar agora — R$97/mês →</a>
+</div>
+
+<footer>
+  <p>© 2026 FacelessAI — Xavier AI Business Solutions • xavieraisolution@gmail.com</p>
+</footer>
+
+<script>
+const translations = {
+  pt: {
+    nav_niches:'Nichos', nav_how:'Como funciona', nav_plans:'Planos', nav_cta:'Começar agora',
+    hero_badge:'100% automatizado com IA',
+    hero_title:'Seu canal YouTube<br>no <em>piloto automático</em>',
+    hero_sub:'Escolha qualquer nicho — finanças, saúde, tecnologia, mistérios, esportes — e o FacelessAI cria, edita e publica seus vídeos automaticamente, todo dia, sem você aparecer na câmera.',
+    hero_cta1:'Quero meu canal agora →', hero_cta2:'Ver como funciona',
+    stat1:'Publicação automática', stat2:'Vídeos completos', stat3:'Trabalho seu', stat4:'PT / EN / ES',
+    niches_label:'Nichos suportados', niches_title:'Funciona para<br>qualquer nicho',
+    niches_sub:'O FacelessAI adapta o roteiro, o tom da narração e as imagens para o nicho que você escolher — sem limite de assunto.',
+    niche1:'Finanças e investimentos', niche2:'História e civilizações', niche3:'Ciência e tecnologia',
+    niche4:'Saúde e bem-estar', niche5:'Mistérios e curiosidades', niche6:'Games e entretenimento',
+    niche7:'Psicologia e comportamento', niche8:'Empreendedorismo', niche9:'Esportes e atletas',
+    niche10:'Astronomia e espaço', niche11:'Desenvolvimento pessoal', niche12:'Música e cultura pop', niche13:'qualquer outro',
+    how_label:'Como funciona', how_title:'De zero a publicado<br>em menos de 1 hora',
+    how_sub:'Nosso pipeline de IA cuida de tudo — você só assiste os resultados aparecerem no seu canal.',
+    step1_time:'06:00 AM — Automático', step1_title:'Claude AI escolhe o tópico do dia',
+    step1_desc:'Nossa IA seleciona automaticamente um tema envolvente dentro do seu nicho — otimizado para engajamento e algoritmo do YouTube.',
+    step2_time:'06:05 AM — Render Server', step2_title:'Clips temáticos selecionados automaticamente',
+    step2_desc:'O sistema busca e seleciona clips de vídeo relevantes para o tema do roteiro — adaptados ao seu nicho e tom do conteúdo.',
+    step3_time:'06:20 AM — Render Server', step3_title:'Narração + edição automática',
+    step3_desc:'O servidor monta o vídeo completo com narração natural no idioma do seu canal, sincronização dos clips e upload direto para a nuvem.',
+    step4_time:'09:00 AM — YouTube', step4_title:'Publicado com thumbnail de IA',
+    step4_desc:'O vídeo sobe automaticamente com título otimizado, descrição, tags e thumbnail gerada por IA — pronto para o algoritmo encontrar seu canal.',
+    tag_script:'Roteiro 1200 palavras', tag_thematic:'Temático',
+    features_label:'Recursos', features_title:'Tudo que você precisa<br>para crescer no YouTube',
+    f1_title:'Roteiro com IA avançada', f1_desc:'Claude escreve roteiros de 7+ minutos com gancho inicial, chamadas para ação e narrativa envolvente — adaptado ao tom do seu nicho.',
+    f2_title:'Thumbnail automática', f2_desc:'GPT Image gera thumbnails otimizadas para cliques no seu nicho — aplicadas automaticamente no YouTube após cada publicação.',
+    f3_title:'Schedule diário', f3_desc:'Um vídeo publicado todo dia no horário certo — sem falhar, sem você lembrar. Consistência é o segredo do algoritmo.',
+    f4_title:'Múltiplos idiomas', f4_desc:'Crie canais em português, inglês ou espanhol com a mesma qualidade de narração natural — alcance audiências globais.',
+    f5_title:'SEO automático', f5_desc:'Título, descrição e tags otimizados automaticamente para o algoritmo do YouTube — sem precisar saber nada de SEO.',
+    f6_title:'Dashboard de controle', f6_desc:'Acompanhe todos os seus canais, vídeos publicados e status do pipeline em tempo real pelo painel de controle.',
+    testimonial_quote:'"Em <em>30 dias</em> de canal automatizado, já tenho mais de 400 inscritos e os vídeos aparecem organicamente no YouTube — sem postar nada manualmente."',
+    testimonial_role:'Fundador do FacelessAI • 3 canais ativos',
+    plans_label:'Planos', plans_title:'Escolha seu plano',
+    plans_sub:'Todos os planos incluem suporte, configuração assistida e acesso ao dashboard.',
+    plan_popular:'Mais popular',
+    plan1_desc:'Perfeito para começar seu primeiro canal faceless em qualquer nicho.',
+    plan1_f1:'1 canal YouTube automatizado', plan1_f2:'1 vídeo publicado por dia', plan1_f3:'Qualquer nicho',
+    plan1_f4:'Narração no seu idioma', plan1_f5:'Thumbnail IA automática', plan1_f6:'Dashboard de monitoramento', plan1_f7:'Suporte via WhatsApp',
+    plan2_desc:'Para quem quer escalar com múltiplos canais, nichos e idiomas.',
+    plan2_f1:'3 canais YouTube automatizados', plan2_f2:'1 vídeo por dia por canal', plan2_f3:'Múltiplos nichos simultaneamente',
+    plan2_f4:'PT / EN / ES', plan2_f5:'Thumbnail IA premium', plan2_f6:'Analytics avançado', plan2_f7:'Suporte prioritário',
+    plan3_desc:'Para agências e criadores com portfólio de canais em vários nichos.',
+    plan3_f1:'10 canais YouTube automatizados', plan3_f2:'Nichos e idiomas ilimitados', plan3_f3:'White-label disponível',
+    plan3_f4:'API access', plan3_f5:'Onboarding dedicado', plan3_f6:'Suporte 24/7', plan3_f7:'Relatórios mensais',
+    plan_cta1:'Começar agora', plan_cta2:'Falar com equipe',
+    cta_title:'Escolha seu nicho.<br><em>A gente faz o resto.</em>',
+    cta_sub:'Junte-se a criadores que já automatizaram seus canais com FacelessAI.',
+    cta_btn:'Começar agora — R$97/mês →',
+    prices:{starter:'R$97<small>/mês</small>', pro:'R$197<small>/mês</small>', agency:'R$497<small>/mês</small>'},
+    ticker:['Roteiro gerado por IA','Qualquer nicho','Narração natural em português','Thumbnail automática com IA','Publicação no YouTube às 9h','Descrição e tags otimizadas']
+  },
+  en: {
+    nav_niches:'Niches', nav_how:'How it works', nav_plans:'Plans', nav_cta:'Get started',
+    hero_badge:'100% AI-automated',
+    hero_title:'Your YouTube channel<br>on <em>autopilot</em>',
+    hero_sub:'Choose any niche — finance, health, tech, mysteries, sports — and FacelessAI creates, edits and publishes your videos automatically, every day, without showing your face.',
+    hero_cta1:'Start my channel now →', hero_cta2:'See how it works',
+    stat1:'Auto publishing', stat2:'Full videos', stat3:'Your work', stat4:'PT / EN / ES',
+    niches_label:'Supported niches', niches_title:'Works for<br>any niche',
+    niches_sub:'FacelessAI adapts the script, narration tone and visuals to whichever niche you choose — no subject limits.',
+    niche1:'Finance & investing', niche2:'History & civilizations', niche3:'Science & technology',
+    niche4:'Health & wellness', niche5:'Mysteries & curiosities', niche6:'Gaming & entertainment',
+    niche7:'Psychology & behavior', niche8:'Entrepreneurship', niche9:'Sports & athletes',
+    niche10:'Astronomy & space', niche11:'Personal development', niche12:'Music & pop culture', niche13:'any other',
+    how_label:'How it works', how_title:'From zero to published<br>in under 1 hour',
+    how_sub:'Our AI pipeline handles everything — you just watch the results appear on your channel.',
+    step1_time:'06:00 AM — Automatic', step1_title:'Claude AI picks the daily topic',
+    step1_desc:'Our AI automatically selects an engaging topic within your niche — optimized for engagement and the YouTube algorithm.',
+    step2_time:'06:05 AM — Render Server', step2_title:'Thematic clips selected automatically',
+    step2_desc:'The system finds and selects relevant video clips matching your script theme — adapted to your niche and content tone.',
+    step3_time:'06:20 AM — Render Server', step3_title:'Narration + automatic editing',
+    step3_desc:'The server assembles the full video with natural narration in your channel language, clip synchronization and direct cloud upload.',
+    step4_time:'09:00 AM — YouTube', step4_title:'Published with AI thumbnail',
+    step4_desc:'The video uploads automatically with optimized title, description, tags and AI-generated thumbnail — ready for the algorithm to find your channel.',
+    tag_script:'1200-word script', tag_thematic:'Thematic',
+    features_label:'Features', features_title:'Everything you need<br>to grow on YouTube',
+    f1_title:'Advanced AI scripting', f1_desc:'Claude writes 7+ minute scripts with attention-grabbing hooks, calls to action and compelling narrative — adapted to your niche tone.',
+    f2_title:'Automatic thumbnail', f2_desc:'GPT Image generates click-optimized thumbnails for your niche — automatically applied on YouTube after each upload.',
+    f3_title:'Daily schedule', f3_desc:'One video published every day at the right time — no failures, no reminders needed. Consistency is the algorithm\'s secret.',
+    f4_title:'Multiple languages', f4_desc:'Create channels in Portuguese, English or Spanish with the same natural narration quality — reach global audiences.',
+    f5_title:'Automatic SEO', f5_desc:'Title, description and tags automatically optimized for the YouTube algorithm — no SEO knowledge required.',
+    f6_title:'Control dashboard', f6_desc:'Monitor all your channels, published videos and pipeline status in real time from the control panel.',
+    testimonial_quote:'"In <em>30 days</em> of automated channel, I already have over 400 subscribers and videos showing up organically on YouTube — without posting anything manually."',
+    testimonial_role:'FacelessAI Founder • 3 active channels',
+    plans_label:'Plans', plans_title:'Choose your plan',
+    plans_sub:'All plans include support, assisted setup and dashboard access.',
+    plan_popular:'Most popular',
+    plan1_desc:'Perfect for starting your first faceless channel in any niche.',
+    plan1_f1:'1 automated YouTube channel', plan1_f2:'1 video published per day', plan1_f3:'Any niche',
+    plan1_f4:'Narration in your language', plan1_f5:'Automatic AI thumbnail', plan1_f6:'Monitoring dashboard', plan1_f7:'WhatsApp support',
+    plan2_desc:'For those who want to scale with multiple channels, niches and languages.',
+    plan2_f1:'3 automated YouTube channels', plan2_f2:'1 video per day per channel', plan2_f3:'Multiple niches simultaneously',
+    plan2_f4:'PT / EN / ES', plan2_f5:'Premium AI thumbnail', plan2_f6:'Advanced analytics', plan2_f7:'Priority support',
+    plan3_desc:'For agencies and creators with a portfolio of channels across niches.',
+    plan3_f1:'10 automated YouTube channels', plan3_f2:'Unlimited niches and languages', plan3_f3:'White-label available',
+    plan3_f4:'API access', plan3_f5:'Dedicated onboarding', plan3_f6:'24/7 support', plan3_f7:'Monthly reports',
+    plan_cta1:'Get started', plan_cta2:'Talk to our team',
+    cta_title:'Choose your niche.<br><em>We handle the rest.</em>',
+    cta_sub:'Join creators who have already automated their channels with FacelessAI.',
+    cta_btn:'Get started — $19/month →',
+    prices:{starter:'$19<small>/month</small>', pro:'$39<small>/month</small>', agency:'$99<small>/month</small>'},
+    ticker:['AI-generated scripts','Any niche','Natural English narration','Auto AI thumbnail','Published on YouTube at 9am','Optimized title & tags']
+  },
+  es: {
+    nav_niches:'Nichos', nav_how:'Cómo funciona', nav_plans:'Planes', nav_cta:'Comenzar ahora',
+    hero_badge:'100% automatizado con IA',
+    hero_title:'Tu canal de YouTube<br>en <em>piloto automático</em>',
+    hero_sub:'Elige cualquier nicho — finanzas, salud, tecnología, misterios, deportes — y FacelessAI crea, edita y publica tus videos automáticamente, cada día, sin aparecer en cámara.',
+    hero_cta1:'Quiero mi canal ahora →', hero_cta2:'Ver cómo funciona',
+    stat1:'Publicación automática', stat2:'Videos completos', stat3:'Tu trabajo', stat4:'PT / EN / ES',
+    niches_label:'Nichos disponibles', niches_title:'Funciona para<br>cualquier nicho',
+    niches_sub:'FacelessAI adapta el guión, el tono de la narración y las imágenes al nicho que elijas — sin límite de temas.',
+    niche1:'Finanzas e inversiones', niche2:'Historia y civilizaciones', niche3:'Ciencia y tecnología',
+    niche4:'Salud y bienestar', niche5:'Misterios y curiosidades', niche6:'Gaming y entretenimiento',
+    niche7:'Psicología y comportamiento', niche8:'Emprendimiento', niche9:'Deportes y atletas',
+    niche10:'Astronomía y espacio', niche11:'Desarrollo personal', niche12:'Música y cultura pop', niche13:'cualquier otro',
+    how_label:'Cómo funciona', how_title:'De cero a publicado<br>en menos de 1 hora',
+    how_sub:'Nuestro pipeline de IA se encarga de todo — tú solo observas los resultados en tu canal.',
+    step1_time:'06:00 AM — Automático', step1_title:'Claude AI elige el tema del día',
+    step1_desc:'Nuestra IA selecciona automáticamente un tema atractivo dentro de tu nicho — optimizado para el engagement y el algoritmo de YouTube.',
+    step2_time:'06:05 AM — Render Server', step2_title:'Clips temáticos seleccionados automáticamente',
+    step2_desc:'El sistema busca y selecciona clips de video relevantes para el tema del guión — adaptados a tu nicho y tono de contenido.',
+    step3_time:'06:20 AM — Render Server', step3_title:'Narración + edición automática',
+    step3_desc:'El servidor ensambla el video completo con narración natural en el idioma de tu canal, sincronización de clips y subida directa a la nube.',
+    step4_time:'09:00 AM — YouTube', step4_title:'Publicado con thumbnail de IA',
+    step4_desc:'El video se sube automáticamente con título optimizado, descripción, etiquetas y thumbnail generada por IA — listo para que el algoritmo encuentre tu canal.',
+    tag_script:'Guión 1200 palabras', tag_thematic:'Temático',
+    features_label:'Características', features_title:'Todo lo que necesitas<br>para crecer en YouTube',
+    f1_title:'Guión con IA avanzada', f1_desc:'Claude escribe guiones de 7+ minutos con gancho inicial, llamadas a la acción y narrativa envolvente — adaptada al tono de tu nicho.',
+    f2_title:'Thumbnail automática', f2_desc:'GPT Image genera thumbnails optimizadas para clics en tu nicho — aplicadas automáticamente en YouTube tras cada publicación.',
+    f3_title:'Programación diaria', f3_desc:'Un video publicado cada día a la hora correcta — sin fallos, sin recordatorios. La consistencia es el secreto del algoritmo.',
+    f4_title:'Múltiples idiomas', f4_desc:'Crea canales en portugués, inglés o español con la misma calidad de narración natural — alcanza audiencias globales.',
+    f5_title:'SEO automático', f5_desc:'Título, descripción y etiquetas optimizados automáticamente para el algoritmo de YouTube — sin necesitar conocimientos de SEO.',
+    f6_title:'Panel de control', f6_desc:'Monitorea todos tus canales, videos publicados y estado del pipeline en tiempo real desde el panel de control.',
+    testimonial_quote:'"En <em>30 días</em> de canal automatizado, ya tengo más de 400 suscriptores y los videos aparecen orgánicamente en YouTube — sin publicar nada manualmente."',
+    testimonial_role:'Fundador de FacelessAI • 3 canales activos',
+    plans_label:'Planes', plans_title:'Elige tu plan',
+    plans_sub:'Todos los planes incluyen soporte, configuración asistida y acceso al panel.',
+    plan_popular:'Más popular',
+    plan1_desc:'Perfecto para comenzar tu primer canal faceless en cualquier nicho.',
+    plan1_f1:'1 canal de YouTube automatizado', plan1_f2:'1 video publicado por día', plan1_f3:'Cualquier nicho',
+    plan1_f4:'Narración en tu idioma', plan1_f5:'Thumbnail IA automática', plan1_f6:'Panel de monitoreo', plan1_f7:'Soporte por WhatsApp',
+    plan2_desc:'Para quienes quieren escalar con múltiples canales, nichos e idiomas.',
+    plan2_f1:'3 canales de YouTube automatizados', plan2_f2:'1 video por día por canal', plan2_f3:'Múltiples nichos simultáneamente',
+    plan2_f4:'PT / EN / ES', plan2_f5:'Thumbnail IA premium', plan2_f6:'Analytics avanzado', plan2_f7:'Soporte prioritario',
+    plan3_desc:'Para agencias y creadores con portafolio de canales en varios nichos.',
+    plan3_f1:'10 canales de YouTube automatizados', plan3_f2:'Nichos e idiomas ilimitados', plan3_f3:'White-label disponible',
+    plan3_f4:'Acceso API', plan3_f5:'Onboarding dedicado', plan3_f6:'Soporte 24/7', plan3_f7:'Informes mensuales',
+    plan_cta1:'Comenzar ahora', plan_cta2:'Hablar con el equipo',
+    cta_title:'Elige tu nicho.<br><em>Nosotros hacemos el resto.</em>',
+    cta_sub:'Únete a creadores que ya automatizaron sus canales con FacelessAI.',
+    cta_btn:'Comenzar ahora — $19/mes →',
+    prices:{starter:'$19<small>/mes</small>', pro:'$39<small>/mes</small>', agency:'$99<small>/mes</small>'},
+    ticker:['Guión generado por IA','Cualquier nicho','Narración natural en español','Thumbnail automática con IA','Publicación en YouTube a las 9h','Título y etiquetas optimizados']
+  }
+};
+
+let currentLang = 'pt';
+
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.lang-btn[onclick="setLang('${lang}')"]`).classList.add('active');
+  const t = translations[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.innerHTML = t[key];
+  });
+  document.getElementById('price-starter').innerHTML = t.prices.starter;
+  document.getElementById('price-pro').innerHTML = t.prices.pro;
+  document.getElementById('price-agency').innerHTML = t.prices.agency;
+  buildTicker(t.ticker);
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang === 'en' ? 'en' : 'es';
+}
+
+function buildTicker(items) {
+  const doubled = [...items, ...items];
+  document.getElementById('ticker').innerHTML = doubled.map(item =>
+    `<span class="ticker-item">${item} <span class="ticker-dot">✦</span></span>`
+  ).join('');
+}
+
+buildTicker(translations.pt.ticker);
+</script>
+</body>
+</html>
